@@ -1,62 +1,78 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent as RMouseEvent } from 'react';
 import { cssVar, throughProgress, useScrub } from '../../lib/motion';
 import { TEAM, firstName, initials, type Member } from '../../lib/team';
 
 function Face({ m, big }: { m: Member; big?: boolean }) {
   return m.photo ? (
-    <img src={m.photo} alt={m.name} loading="lazy" decoding="async" />
+    <img src={m.photo} alt="" loading="lazy" decoding="async" />
   ) : (
     <span className={`ini ${big ? 'big' : ''}`} aria-hidden="true">{initials(m.name)}</span>
   );
 }
 
-function PhotoCard({ m, onOpen }: { m: Member; onOpen: () => void }) {
-  return (
-    <button className="tcard photo rv" style={{ ['--tint' as string]: m.tint }} onClick={onOpen} aria-label={`About ${m.name}, ${m.role}`}>
-      <Face m={m} />
-      <span className="shade" aria-hidden="true" />
-      <span className="q">“{m.quote}”</span>
-      <span className="who">{m.name} / {m.role}</span>
-      <span className="go" aria-hidden="true">
-        <em>See {firstName(m.name)}’s part</em>
-        <svg viewBox="0 0 20 20"><path d="M6 14 14 6M8 6h6v6" /></svg>
-      </span>
-    </button>
-  );
-}
+/**
+ * One card per member.
+ * Hover (or keyboard focus): the card tilts toward the cursor, the photo
+ * zooms and drifts the other way, a soft light follows the cursor and the
+ * details slide up from the bottom. Click opens the full profile.
+ */
+function MemberCard({ m, i, onOpen }: { m: Member; i: number; onOpen: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
 
-function TextCard({ m, onOpen }: { m: Member; onOpen: () => void }) {
-  const [open, setOpen] = useState(false);
+  function move(e: RMouseEvent<HTMLButtonElement>) {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5; // -0.5 … 0.5
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty('--rx', `${(-y * 9).toFixed(2)}deg`);
+    el.style.setProperty('--ry', `${(x * 11).toFixed(2)}deg`);
+    el.style.setProperty('--px', x.toFixed(3));
+    el.style.setProperty('--py', y.toFixed(3));
+    el.style.setProperty('--mx', `${((x + 0.5) * 100).toFixed(1)}%`);
+    el.style.setProperty('--my', `${((y + 0.5) * 100).toFixed(1)}%`);
+  }
+  function leave() {
+    const el = ref.current;
+    if (!el) return;
+    ['--rx', '--ry', '--px', '--py'].forEach((v) => el.style.removeProperty(v));
+  }
+
   return (
-    <article className={`tcard text rv ${open ? 'open' : ''}`}>
-      <div className="tag">
-        <span className="dot" style={{ background: m.tint }}>{initials(m.name)}</span>
-        {m.name}
-      </div>
-      <h3>{m.headline}</h3>
-      <div className="more">
-        <div>
-          <ul>
-            {m.built.map((b) => (
-              <li key={b}>{b}</li>
-            ))}
-          </ul>
-          <p className="files">
-            {m.files.map((f) => (
-              <code key={f}>{f}</code>
-            ))}
-          </p>
-        </div>
-      </div>
-      <div className="acts">
-        <button className="ghostbtn" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          {open ? 'Show less' : 'Read more'}
-        </button>
-        <button className="linkbtn" onClick={onOpen}>
-          Profile <span aria-hidden="true">→</span>
-        </button>
-      </div>
-    </article>
+    <div className="mwrap rv" style={{ ['--d' as string]: `${(i % 3) * 110 + Math.floor(i / 3) * 80}ms` }}>
+      <button
+        ref={ref}
+        className="mcard"
+        style={{ ['--tint' as string]: m.tint }}
+        onMouseMove={move}
+        onMouseLeave={leave}
+        onClick={onOpen}
+        aria-label={`${m.name}, ${m.role}. Open profile`}
+      >
+        <span className="mimg"><Face m={m} /></span>
+        <span className="glare" aria-hidden="true" />
+        <span className="shade" aria-hidden="true" />
+        {i === 0 && <span className="badge">Admin</span>}
+        <span className="go" aria-hidden="true">
+          <svg viewBox="0 0 20 20"><path d="M6 14 14 6M8 6h6v6" /></svg>
+        </span>
+        <span className="minfo">
+          <span className="mrole">{m.role}</span>
+          <b className="mname">{m.name}</b>
+          <span className="mmore">
+            <span>
+              <span className="mhead">{m.headline}</span>
+              <span className="mlist">
+                {m.built.slice(0, 4).map((b, k) => (
+                  <span key={b} style={{ ['--k' as string]: k }}>{b}</span>
+                ))}
+              </span>
+              <span className="mopen">See {firstName(m.name)}’s full profile <em>→</em></span>
+            </span>
+          </span>
+        </span>
+      </button>
+    </div>
   );
 }
 
@@ -110,21 +126,13 @@ function Modal({ m, onClose }: { m: Member; onClose: () => void }) {
   );
 }
 
-/** Photo and text cards mixed, spread over four columns that drift at different speeds. */
-const ORDER: [number, 'photo' | 'text'][] = [
-  [0, 'text'], [0, 'photo'], [1, 'text'], [1, 'photo'],
-  [2, 'photo'], [2, 'text'], [3, 'photo'], [3, 'text'],
-  [4, 'text'], [4, 'photo'], [5, 'text'], [5, 'photo'],
-];
 const COUNT: Record<number, string> = { 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven' };
-const DRIFT = [-50, 40, -25, 60]; // px of parallax per column
 
 export default function Team() {
   const gridRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<number | null>(null);
-  const cols: [number, 'photo' | 'text'][][] = [[], [], [], []];
-  ORDER.forEach((c, i) => cols[i % 4].push(c));
 
+  // the middle column floats a little slower than the others while scrolling
   useScrub(
     () => throughProgress(gridRef.current),
     (p) => cssVar(gridRef.current, '--p', p),
@@ -134,20 +142,12 @@ export default function Team() {
     <section className="s team" id="team">
       <div className="wrap">
         <div className="head rv">
-          <h2>Meet the team behind FleetFlow.</h2>
-          <p>{COUNT[TEAM.length] ?? TEAM.length} students, one fleet system. Tap a card to see who built what.</p>
+          <h2>Meet the team behind <span>FleetFlow.</span></h2>
+          <p>{COUNT[TEAM.length] ?? TEAM.length} students, one fleet system. Point at a card to see who built what.</p>
         </div>
-        <div className="tgrid" ref={gridRef}>
-          {cols.map((col, ci) => (
-            <div className="tcol" key={ci} style={{ ['--k' as string]: DRIFT[ci] }}>
-              {col.map(([mi, kind]) =>
-                kind === 'photo' ? (
-                  <PhotoCard key={`p${mi}`} m={TEAM[mi]} onOpen={() => setOpen(mi)} />
-                ) : (
-                  <TextCard key={`t${mi}`} m={TEAM[mi]} onOpen={() => setOpen(mi)} />
-                ),
-              )}
-            </div>
+        <div className="mgrid" ref={gridRef}>
+          {TEAM.map((m, i) => (
+            <MemberCard key={m.name} m={m} i={i} onOpen={() => setOpen(i)} />
           ))}
         </div>
       </div>
