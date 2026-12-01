@@ -16,4 +16,6 @@ export const AppDataSource = new DataSource({
   migrations: [path.join(__dirname, 'migrations', '*.{ts,js}')],
   synchronize: false,
   logging: false,
+  // Serverless (Vercel) opens many small instances, so keep each pool small
+  extra: { max: process.env.VERCEL ? 3 : 10 },
 });

@@ -164,19 +164,28 @@ npm test
 
 The tests use the `fleetflow_test` database. They cover auth, vehicle CRUD (including scoping and permissions), trip status rules, assignment rules and the automatic vehicle and driver statuses.
 
-## 7. Deployment (free tiers)
+## 7. Deployment (free, no credit card)
 
-1. **Database on Neon:** create a project and copy the connection string.
-2. **Backend on Render (Web Service):**
-   - Root directory: `backend`.
-   - Build command: `npm install --include=dev && npm run build`
-   - Start command: `npm run migration:run:prod && npm start`
-   - Environment variables: `DATABASE_URL` (the Neon string), `DB_SSL=true`, `JWT_SECRET`, `CLIENT_URL=https://<your-app>.vercel.app`, `NODE_ENV=production`
-   - Load the demo data once from the Render shell with `npm run seed:prod`.
-3. **Frontend on Vercel:**
-   - Root directory: `frontend`. Framework: Vite.
-   - Environment variable: `VITE_API_URL=https://<your-api>.onrender.com/api`
-   - `vercel.json` already sends every route to `index.html`.
+Neon hosts the database. **Vercel** hosts both the backend (as a serverless function) and the frontend.
+
+1. **Database on Neon:** create a project (region Singapore) and copy the connection string with the password shown. Then load the tables and demo data from your laptop:
+   ```bash
+   cd backend
+   read -r -p "Paste Neon URL: " NEON_URL
+   DATABASE_URL="$NEON_URL" DB_SSL=true npm run migration:run
+   DATABASE_URL="$NEON_URL" DB_SSL=true npm run seed
+   ```
+2. **Backend on Vercel:** Add New → Project → import the repo.
+   - Project name: `fleetflow-api`. Root Directory: `backend`. Framework: Other.
+   - Environment variables: `DATABASE_URL` (Neon), `DB_SSL=true`, `JWT_SECRET`, `NODE_ENV=production`, `CRON_SECRET`, `CLIENT_URL=https://<frontend>.vercel.app`.
+   - `backend/vercel.json` sends every path to `api/index.ts` (Express) and runs the alert job daily at 07:00 PKT.
+   - Check it: `https://fleetflow-api.vercel.app/ping`
+3. **Frontend on Vercel:** Add New → Project → the same repo again.
+   - Root Directory: `frontend`. Framework: Vite.
+   - Environment variable: `VITE_API_URL=https://fleetflow-api.vercel.app/api`
+4. Put the frontend URL into the backend's `CLIENT_URL` and redeploy the backend.
+
+The same backend also runs on any Node host (Render, Railway, a VPS) with `npm run build`, `npm run migration:run:prod` and `npm start`.
 
 ## 8. Environment variables
 
