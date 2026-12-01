@@ -14,8 +14,8 @@ export const env = {
   port: Number(process.env.PORT ?? 5000),
   clientUrl: process.env.CLIENT_URL ?? 'http://localhost:5173',
   databaseUrl: isTest
-    ? required('DATABASE_URL_TEST', 'postgres://fleetflow:fleetflow@localhost:5432/fleetflow_test')
-    : required('DATABASE_URL', 'postgres://fleetflow:fleetflow@localhost:5432/fleetflow'),
+    ? required('DATABASE_URL_TEST', 'postgres://fleetflow:fleetflow@localhost:5433/fleetflow_test')
+    : required('DATABASE_URL', 'postgres://fleetflow:fleetflow@localhost:5433/fleetflow'),
   dbSsl: process.env.DB_SSL === 'true',
   jwtSecret: required('JWT_SECRET', isTest ? 'test-secret' : undefined),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '1d',

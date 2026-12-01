@@ -60,6 +60,8 @@ Layer details are in [docs/architecture.md](docs/architecture.md) and the databa
 
 ## 3. Run it locally (step by step)
 
+> **New laptop with nothing installed?** Follow **[SETUP.md](SETUP.md)**: it installs Git, Node and Docker, then one script (`setup.ps1` on Windows, `setup.sh` on Ubuntu) does all the npm installs, the database and the demo data.
+
 You need **Node.js 20+**, **Docker Desktop** (or a local PostgreSQL) and **VS Code**.
 
 ### 3.1 Database
@@ -69,7 +71,7 @@ You need **Node.js 20+**, **Docker Desktop** (or a local PostgreSQL) and **VS Co
 docker compose up -d
 ```
 
-This starts PostgreSQL on port 5432 with the user/password `fleetflow`/`fleetflow`, a `fleetflow` database and a `fleetflow_test` database for tests.
+This starts PostgreSQL on port **5433** (so it does not clash with a PostgreSQL already installed on your laptop) with the user/password `fleetflow`/`fleetflow`, a `fleetflow` database and a `fleetflow_test` database for tests.
 
 > No Docker? Install PostgreSQL, then create a user `fleetflow` (password `fleetflow`) and the two databases `fleetflow` and `fleetflow_test`.
 
@@ -181,7 +183,7 @@ The tests use the `fleetflow_test` database. They cover auth, vehicle CRUD (incl
 | Variable | Example | Meaning |
 |---|---|---|
 | `PORT` | 5000 | API port |
-| `DATABASE_URL` | postgres://fleetflow:fleetflow@localhost:5432/fleetflow | Main database |
+| `DATABASE_URL` | postgres://fleetflow:fleetflow@localhost:5433/fleetflow | Main database |
 | `DATABASE_URL_TEST` | …/fleetflow_test | Used by `npm test` |
 | `DB_SSL` | false | `true` for Neon |
 | `JWT_SECRET` | long random text | Signs tokens |
