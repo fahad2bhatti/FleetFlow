@@ -24,7 +24,7 @@ const SCREENS = [
         <div className="row hl" style={{ ['--k' as string]: 0 }}><span>Cargo</span><b>8,000 kg</b></div>
         <div className="row sel" style={{ ['--k' as string]: 1 }}><b>FSD-4521</b><St c="ok" t="Best match" /></div>
         <div className="row" style={{ ['--k' as string]: 2 }}><b>FSD-8812</b><St c="warn" t="In workshop" /></div>
-        <div className="row sel" style={{ ['--k' as string]: 3 }}><b>Imran Butt</b><St c="ok" t="Licence valid" /></div>
+        <div className="row sel" style={{ ['--k' as string]: 3 }}><b>Muhib</b><St c="ok" t="Licence valid" /></div>
         <div className="row" style={{ ['--k' as string]: 4 }}><b>Zahid Mehmood</b><St c="warn" t="Expired" /></div>
         <div className="row pbtn" style={{ ['--k' as string]: 5 }}>Assign to trip</div>
       </>

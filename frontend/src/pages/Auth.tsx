@@ -5,18 +5,20 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import toast from 'react-hot-toast';
 import { useAppDispatch, useAppSelector } from '../store';
-import { clearError, login, register as registerUser } from '../store/authSlice';
+import { clearError, login, logout, register as registerUser } from '../store/authSlice';
 import { Brand } from '../components/Logo';
 import { f } from '../lib/forms';
 
-const DEMO = [
-  ['Super Admin', 'superadmin@fleetflow.pk'],
-  ['Fleet Manager', 'manager@fleetflow.pk'],
-  ['Dispatcher', 'dispatcher@fleetflow.pk'],
-  ['Driver', 'driver@fleetflow.pk'],
-  ['Maintenance', 'maintenance@fleetflow.pk'],
-  ['Accountant', 'accountant@fleetflow.pk'],
+/** Our group members – one per role. Password = first name + 123. */
+const TEAM = [
+  ['Fahad', 'Super Admin', 'fahad@fleetflow.pk'],
+  ['Khalil', 'Fleet Manager', 'khalil@fleetflow.pk'],
+  ['Adeel', 'Dispatcher', 'adeel@fleetflow.pk'],
+  ['Muhib', 'Driver', 'muhib@fleetflow.pk'],
+  ['Zain', 'Maintenance', 'zain@fleetflow.pk'],
+  ['Ameena', 'Accountant', 'ameena@fleetflow.pk'],
 ];
+const passwordFor = (email: string) => `${email.split('@')[0]}123`;
 
 function AuthArt() {
   return (
@@ -42,8 +44,12 @@ export function Login() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const { loading, error } = useAppSelector((s) => s.auth);
-  const { register, handleSubmit, setValue, formState: { errors } } = useForm<LoginForm>({ resolver: zodResolver(loginSchema) });
+  const { loading, error, token, user } = useAppSelector((s) => s.auth);
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm<LoginForm>({ resolver: zodResolver(loginSchema), defaultValues: { email: '', password: '' } });
+  const fill = (email: string, password: string) => {
+    setValue('email', email, { shouldDirty: true, shouldValidate: false });
+    setValue('password', password, { shouldDirty: true, shouldValidate: false });
+  };
 
   useEffect(() => {
     dispatch(clearError());
@@ -65,10 +71,19 @@ export function Login() {
         <div className="auth-card">
           <h1>Log in</h1>
           <p className="muted" style={{ margin: '.4rem 0 1.6rem' }}>Use your FleetFlow account.</p>
+          {token && user && (
+            <div className="callout info" style={{ marginBottom: '1.2rem', display: 'flex', flexWrap: 'wrap', gap: '.6rem', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span>You are logged in as <b>{user.name}</b>.</span>
+              <span style={{ display: 'flex', gap: '.4rem' }}>
+                <button type="button" className="btn plain" onClick={() => navigate('/dashboard')}>Continue</button>
+                <button type="button" className="btn" onClick={() => { dispatch(logout()); fill('', ''); }}>Log out</button>
+              </span>
+            </div>
+          )}
           <form className="stack" onSubmit={handleSubmit(onSubmit)} noValidate>
             <label className="field">
               <span>Email</span>
-              <input className="input" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register('email')} />
+              <input className="input" type="email" autoComplete="username" aria-invalid={!!errors.email} {...register('email')} />
               {errors.email && <small className="err">{errors.email.message}</small>}
             </label>
             <label className="field">
@@ -85,19 +100,11 @@ export function Login() {
             New here? <Link to="/register">Create an account</Link>
           </p>
           <div className="card" style={{ marginTop: '1.4rem', padding: '1rem' }}>
-            <b className="small">Demo accounts (password: Password123)</b>
+            <b className="small">Team accounts (password: first name + 123)</b>
             <div className="demo-chips">
-              {DEMO.map(([r, e]) => (
-                <button
-                  key={e}
-                  type="button"
-                  className="chip-filter"
-                  onClick={() => {
-                    setValue('email', e);
-                    setValue('password', 'Password123');
-                  }}
-                >
-                  {r}
+              {TEAM.map(([n, r, e]) => (
+                <button key={e} type="button" className="chip-filter" title={e} onClick={() => fill(e, passwordFor(e))}>
+                  {n} <span className="muted">· {r}</span>
                 </button>
               ))}
             </div>

@@ -15,7 +15,7 @@ import '../styles/landing.css';
    Sample answers for the prompt bar (static marketing data)
 ------------------------------------------------------------------ */
 const ANSWERS: Record<string, [string, string]> = {
-  assign: ['Assign a trip', 'FSD-4521 and Imran Butt are free and licensed. Assign them to TR-1049. Vehicles in maintenance and drivers with expired licences are left out.'],
+  assign: ['Assign a trip', 'FSD-4521 and Muhib are free and licensed. Assign them to TR-1049. Vehicles in maintenance and drivers with expired licences are left out.'],
   license: ['Check a licence', 'Zahid Mehmood’s licence expired on 12 Oct 2026. He can’t be assigned until it is renewed.'],
   expenses: ['Approve expenses', '3 expenses are waiting for approval. Only approved expenses count toward trip profit.'],
   service: ['Service due', 'FSD-7310 and LEA-2290 are due for service soon. FSD-8812 is already in the workshop.'],
@@ -432,7 +432,7 @@ export default function Landing() {
               <div className="bcard rv" style={{ ['--d' as string]: '140ms' }}>
                 <div className="vis v2">
                   <div className="pill">FSD-4521 <St c="ok" t="Best match" /></div>
-                  <div className="pill">Imran Butt <St c="ok" t="Licence valid" /></div>
+                  <div className="pill">Muhib <St c="ok" t="Licence valid" /></div>
                   <div className="pill">FSD-8812 <St c="warn" t="Blocked" /></div>
                   <span className="cursor" />
                 </div>

@@ -3,6 +3,8 @@
  * Plain parameterised SQL so the seed is fast and easy to read.
  * The tables are emptied first, so ids start at 1 and are predictable.
  */
+import { TEAM_ACCOUNTS, type RoleName } from './teamAccounts';
+
 export type Exec = (sql: string, params?: unknown[]) => Promise<unknown>;
 
 const DAY = 86_400_000;
@@ -39,7 +41,15 @@ const CITY: Record<string, [number, number, number]> = {
   Sahiwal: [30.6682, 73.1114, 110],
 };
 
-export const DEMO_PASSWORD = 'Password123';
+/** Every seeded login uses: the part of the email before @ + "123" (fahad@… → fahad123). */
+export const passwordFor = (email: string) => `${email.split('@')[0].toLowerCase()}123`;
+
+/** Team member who holds a role (the six role logins are our group members). */
+function member(role: RoleName) {
+  const m = TEAM_ACCOUNTS.find((a) => a.role === role);
+  if (!m) throw new Error(`No team member has the role ${role} (see teamAccounts.ts)`);
+  return m;
+}
 
 export async function runSeed(exec: Exec, hash: (p: string) => Promise<string>) {
   await exec(`TRUNCATE "audit_logs","notifications","maintenance","fuel_logs","expenses","suppliers","deliveries","accident_records","trips","drivers","vehicles","vehicle_types","users","roles","companies" RESTART IDENTITY CASCADE`);
@@ -62,25 +72,29 @@ export async function runSeed(exec: Exec, hash: (p: string) => Promise<string>) 
   await insert(exec, 'roles', roles.map(([name, description]) => ({ name, description })));
   const R = { super_admin: 1, fleet_manager: 2, dispatcher: 3, driver: 4, maintenance_staff: 5, accountant: 6 };
 
-  // ---------------- users (one per role + driver logins) ----------------
-  const pw = await hash(DEMO_PASSWORD);
+  // ---------------- users: our six team members (one per role) + the company's other drivers ----------------
+  const team = (role: RoleName, roleId: number) => {
+    const m = member(role);
+    return { name: m.name, email: m.email, roleId, phone: m.phone };
+  };
   const users = [
-    { name: 'Ayesha Khan', email: 'superadmin@fleetflow.pk', roleId: R.super_admin, phone: '0300-1000001' },
-    { name: 'Usman Tariq', email: 'manager@fleetflow.pk', roleId: R.fleet_manager, phone: '0300-1000002' },
-    { name: 'Hamza Saleem', email: 'dispatcher@fleetflow.pk', roleId: R.dispatcher, phone: '0300-1000003' },
-    { name: 'Imran Butt', email: 'driver@fleetflow.pk', roleId: R.driver, phone: '0301-2000001' },
-    { name: 'Rashid Mehmood', email: 'maintenance@fleetflow.pk', roleId: R.maintenance_staff, phone: '0300-1000005' },
-    { name: 'Sana Javed', email: 'accountant@fleetflow.pk', roleId: R.accountant, phone: '0300-1000006' },
+    team('super_admin', R.super_admin),
+    team('fleet_manager', R.fleet_manager),
+    team('dispatcher', R.dispatcher),
+    team('driver', R.driver),
+    team('maintenance_staff', R.maintenance_staff),
+    team('accountant', R.accountant),
     { name: 'Asif Ali', email: 'asif@fleetflow.pk', roleId: R.driver, phone: '0301-2000002' },
     { name: 'Naveed Akhtar', email: 'naveed@fleetflow.pk', roleId: R.driver, phone: '0301-2000003' },
     { name: 'Kamran Shah', email: 'kamran@fleetflow.pk', roleId: R.driver, phone: '0301-2000004' },
     { name: 'Shahid Iqbal', email: 'shahid@fleetflow.pk', roleId: R.driver, phone: '0301-2000005' },
     { name: 'Zahid Mehmood', email: 'zahid@fleetflow.pk', roleId: R.driver, phone: '0301-2000006' },
   ];
+  const hashed = await Promise.all([...users.map((u) => u.email), 'other@democargo.pk'].map((e) => hash(passwordFor(e))));
   await insert(exec, 'users', [
-    ...users.map((u, i) => ({ companyId: C, ...u, passwordHash: pw, lastLoginAt: i < 6 ? at(1, 10) : null })),
+    ...users.map((u, i) => ({ companyId: C, ...u, passwordHash: hashed[i], lastLoginAt: i < 6 ? at(1, 10) : null })),
     // A user of the second company, to show company scoping
-    { companyId: 2, name: 'Other Company Manager', email: 'other@democargo.pk', roleId: R.fleet_manager, phone: null, passwordHash: pw, lastLoginAt: null },
+    { companyId: 2, name: 'Other Company Manager', email: 'other@democargo.pk', roleId: R.fleet_manager, phone: null, passwordHash: hashed[users.length], lastLoginAt: null },
   ]);
   const U = { admin: 1, manager: 2, dispatcher: 3, imran: 4, maint: 5, accountant: 6, asif: 7, naveed: 8, kamran: 9, shahid: 10, zahid: 11 };
 
@@ -119,7 +133,7 @@ export async function runSeed(exec: Exec, hash: (p: string) => Promise<string>) 
 
   // ---------------- drivers (6) ----------------
   await insert(exec, 'drivers', [
-    { userId: U.imran, fullName: 'Imran Butt', phone: '0301-2000001', cnic: '33100-1234567-1', licenseNumber: 'FSD-HTV-552211', licenseExpiry: day(-700), status: 'available', assignedVehicleId: VH.fsd4521, address: 'Ghulam Muhammad Abad, Faisalabad', joinedAt: '2021-04-01' },
+    { userId: U.imran, fullName: member('driver').name, phone: member('driver').phone, cnic: '33100-1234567-1', licenseNumber: 'FSD-HTV-552211', licenseExpiry: day(-700), status: 'available', assignedVehicleId: VH.fsd4521, address: 'Ghulam Muhammad Abad, Faisalabad', joinedAt: '2021-04-01' },
     { userId: U.asif, fullName: 'Asif Ali', phone: '0301-2000002', cnic: '33100-2345678-3', licenseNumber: 'FSD-HTV-661022', licenseExpiry: day(-420), status: 'on_trip', assignedVehicleId: VH.fsd3390, address: 'Samanabad, Faisalabad', joinedAt: '2020-09-12' },
     { userId: U.naveed, fullName: 'Naveed Akhtar', phone: '0301-2000003', cnic: '33100-3456789-5', licenseNumber: 'LHR-LTV-774433', licenseExpiry: day(-20), status: 'on_trip', assignedVehicleId: VH.les7781, address: 'Madina Town, Faisalabad', joinedAt: '2022-01-20' },
     { userId: U.kamran, fullName: 'Kamran Shah', phone: '0301-2000004', cnic: '33100-4567890-7', licenseNumber: 'FSD-LTV-118844', licenseExpiry: day(-300), status: 'on_trip', assignedVehicleId: VH.fsd6120, address: 'Jinnah Colony, Faisalabad', joinedAt: '2023-02-11' },
@@ -311,7 +325,7 @@ export async function runSeed(exec: Exec, hash: (p: string) => Promise<string>) 
     if (t.deliveredAt) log(driverUid, 'status_change', 'Trip', id, { status: 'in_transit' }, { status: 'delivered' }, t.deliveredAt);
     if (t.cancelledAt) log(U.manager, 'status_change', 'Trip', id, { status: 'pending' }, { status: 'cancelled', cancelReason: t.cancelReason }, t.cancelledAt);
   });
-  log(U.admin, 'create', 'User', U.dispatcher, null, { name: 'Hamza Saleem', email: 'dispatcher@fleetflow.pk' }, at(200));
+  log(U.admin, 'create', 'User', U.dispatcher, null, { name: member('dispatcher').name, email: member('dispatcher').email }, at(200));
   log(U.manager, 'update', 'Vehicle', VH.fsd8812, { status: 'available' }, { status: 'maintenance' }, at(3, 11));
   log(U.accountant, 'approve', 'Expense', 1, { status: 'pending' }, { status: 'approved' }, at(140, 16));
   log(U.admin, 'login', 'User', U.admin, null, null, at(1, 10));

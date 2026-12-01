@@ -4,7 +4,7 @@ import { canTransition, isLicenseValid } from '../src/domain/tripRules';
 import { TripStatus } from '../src/domain/enums';
 
 // Seed ids (see seedData.ts): vehicles 1=FSD-4521 (available) 2=FSD-8812 (maintenance) 5=FSD-3390 (on trip)
-// drivers 1=Imran (free) 2=Asif (on trip) 6=Zahid (licence expired). Trip 19 = TR-1049 (pending), 15 = TR-1045 (delayed, Kamran)
+// drivers 1=team driver, was Imran (free) 2=Asif (on trip) 6=Zahid (licence expired). Trip 19 = TR-1049 (pending), 15 = TR-1045 (delayed, Kamran)
 const V_FREE = 1, V_MAINT = 2, V_BUSY = 5;
 const D_IMRAN = 1, D_BUSY = 2, D_EXPIRED = 6;
 const PENDING_TRIP = 19;

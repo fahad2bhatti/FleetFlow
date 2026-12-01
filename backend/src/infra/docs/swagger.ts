@@ -22,7 +22,7 @@ const idParam = [{ name: 'id', in: 'path', required: true, schema: { type: 'inte
 const examples: Record<string, object> = {
   'vehicle-types': { name: '22-Wheeler Trailer', description: 'Long haul container', capacityKg: 40000 },
   vehicles: { registrationNumber: 'FSD-4521', brand: 'Hino', model: '500 FM', year: 2021, vehicleTypeId: 1, insuranceExpiry: '2027-03-01', registrationExpiry: '2027-06-30', odometerKm: 84000 },
-  drivers: { fullName: 'Imran Butt', phone: '0300-1234567', licenseNumber: 'LTV-552211', licenseExpiry: '2027-12-31', email: 'imran@fleetflow.pk', password: 'Password123' },
+  drivers: { fullName: 'Tariq Mahmood', phone: '0300-1234567', licenseNumber: 'LTV-552211', licenseExpiry: '2027-12-31', email: 'tariq@fleetflow.pk', password: 'Password123' },
   accidents: { driverId: 1, vehicleId: 1, occurredAt: '2026-10-02', description: 'Rear bumper scratch at toll plaza', severity: 'minor', damageCost: 8000 },
   trips: { origin: 'Faisalabad', destination: 'Lahore', scheduledAt: '2026-12-05T08:00:00+05:00', expectedDeliveryAt: '2026-12-05T14:00:00+05:00', distanceKm: 185, revenue: 65000, cargoWeightKg: 8000, cargoDescription: 'Textile bales', delivery: { customerName: 'Nishat Mills', customerPhone: '042-111-000', address: 'Sundar Industrial Estate, Lahore' } },
   deliveries: { tripId: 1, customerName: 'Gul Ahmed', address: 'Korangi, Karachi', weightKg: 3000 },
@@ -63,7 +63,7 @@ const extra: Record<string, Op> = {
     post: {
       tags: ['Auth'],
       summary: 'Login and get a JWT',
-      requestBody: json({ type: 'object', example: { email: 'manager@fleetflow.pk', password: 'Password123' } }),
+      requestBody: json({ type: 'object', example: { email: 'khalil@fleetflow.pk', password: 'khalil123' } }),
       responses: { 200: { description: 'Token + user' }, 401: { description: 'Wrong email or password' } },
     },
   },

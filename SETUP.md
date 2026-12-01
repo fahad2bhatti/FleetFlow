@@ -128,7 +128,7 @@ Open **two terminals** in the FleetFlow folder.
 
 4. Open **http://localhost:5173** in your browser.
 
-Login: `manager@fleetflow.pk` / `Password123`. All six demo accounts are listed in the README, and the login page has one-click buttons for them.
+Login: `khalil@fleetflow.pk` / `khalil123`. All six team accounts are listed in the README, and the login page has one-click buttons for them.
 
 ---
 

@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { app, auth, closeDb, EMAIL, resetDb, tokenFor } from './helpers';
+import { passwordFor } from '../src/infra/database/seedData';
 
 beforeAll(resetDb);
 afterAll(closeDb);
@@ -36,7 +37,7 @@ describe('Auth', () => {
   });
 
   it('POST /login returns a JWT for a correct password', async () => {
-    const res = await request(app).post('/login').send({ email: EMAIL.manager, password: 'Password123' });
+    const res = await request(app).post('/login').send({ email: EMAIL.manager, password: passwordFor(EMAIL.manager) });
     expect(res.status).toBe(200);
     expect(res.body.data.user.role).toBe('fleet_manager');
   });
@@ -54,7 +55,7 @@ describe('Auth', () => {
   });
 
   it('the same routes also work under /api', async () => {
-    const res = await request(app).post('/api/login').send({ email: EMAIL.accountant, password: 'Password123' });
+    const res = await request(app).post('/api/login').send({ email: EMAIL.accountant, password: passwordFor(EMAIL.accountant) });
     expect(res.status).toBe(200);
   });
 });

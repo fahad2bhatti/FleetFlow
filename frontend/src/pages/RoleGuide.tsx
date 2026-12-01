@@ -2,7 +2,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowRight, Ban, CheckCircle2, KeyRound, Lock } from 'lucide-react';
 import { useAppSelector } from '../store';
 import { can } from '../lib/permissions';
-import { DEMO_PASSWORD, guideFor, ROLE_GUIDES } from '../lib/roleGuide';
+import { guideFor, passwordFor, ROLE_GUIDES } from '../lib/roleGuide';
 import { PageHeader } from '../components/ui';
 
 /**
@@ -21,12 +21,13 @@ export default function RoleGuidePage() {
     if (!isAdmin) return <Navigate to={`/roles/${user.role}`} replace />;
     return (
       <div>
-        <PageHeader title="Role guides" subtitle={`Six roles, one page each. Every demo account uses the same password: ${DEMO_PASSWORD}`} />
+        <PageHeader title="Role guides" subtitle="Six roles, one team member each. Every password is the first name + 123." />
         <div className="grid c3 stagger">
           {ROLE_GUIDES.map((g) => (
             <Link key={g.role} to={`/roles/${g.role}`} className="card" style={{ textDecoration: 'none' }}>
               <span className="avatar" style={{ background: g.color, color: '#0D1B18', marginBottom: '.9rem' }}>{g.letter}</span>
               <h3>{g.title}</h3>
+              <span className="small" style={{ fontWeight: 700, color: 'var(--green)' }}>{g.member}</span>
               <p className="muted small" style={{ margin: '.4rem 0 .8rem' }}>{g.summary}</p>
               <div className="row-between small">
                 <span className="muted">{g.email}</span>
@@ -66,7 +67,7 @@ export default function RoleGuidePage() {
             <div className="callout info" style={{ padding: '.6rem .9rem' }}>
               <KeyRound size={18} />
               <span className="small">
-                Login: <b>{g.email}</b><br />Password: <b>{DEMO_PASSWORD}</b>
+                {g.member}: <b>{g.email}</b><br />Password: <b>{passwordFor(g.email)}</b>
               </span>
             </div>
           )}

@@ -109,7 +109,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"manager@fleetflow.pk\",\n  \"password\": \"Password123\"\n}"
+              "raw": "{\n  \"email\": \"khalil@fleetflow.pk\",\n  \"password\": \"khalil123\"\n}"
             },
             "auth": {
               "type": "noauth"
@@ -150,7 +150,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"dispatcher@fleetflow.pk\",\n  \"password\": \"Password123\"\n}"
+              "raw": "{\n  \"email\": \"adeel@fleetflow.pk\",\n  \"password\": \"adeel123\"\n}"
             },
             "auth": {
               "type": "noauth"
@@ -191,7 +191,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"driver@fleetflow.pk\",\n  \"password\": \"Password123\"\n}"
+              "raw": "{\n  \"email\": \"muhib@fleetflow.pk\",\n  \"password\": \"muhib123\"\n}"
             },
             "auth": {
               "type": "noauth"
@@ -232,7 +232,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"accountant@fleetflow.pk\",\n  \"password\": \"Password123\"\n}"
+              "raw": "{\n  \"email\": \"ameena@fleetflow.pk\",\n  \"password\": \"ameena123\"\n}"
             },
             "auth": {
               "type": "noauth"
@@ -273,7 +273,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"superadmin@fleetflow.pk\",\n  \"password\": \"Password123\"\n}"
+              "raw": "{\n  \"email\": \"fahad@fleetflow.pk\",\n  \"password\": \"fahad123\"\n}"
             },
             "auth": {
               "type": "noauth"

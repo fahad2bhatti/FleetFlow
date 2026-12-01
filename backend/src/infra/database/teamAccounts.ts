@@ -1,12 +1,12 @@
 /**
  * Login accounts for our own group members.
  *
- * Each teammate gets their own email and password (name + 123) and one
- * of the six roles, so everyone can demo a different part of the app.
- * To change someone's role, change `role` below and run:  npm run team:users
- *
- * upsertTeamAccounts() only adds or updates these six users. It never
- * deletes anything, so it is safe to run on the live database.
+ * The six role logins of the app ARE our group members: each teammate has
+ * their own email, password (name + 123) and one of the six roles.
+ * `npm run seed` creates them. To change a name, email or role later
+ * without wiping data, edit the list and run:  npm run team:users
+ * (upsertTeamAccounts only adds or updates these six users; it deletes nothing).
+ * Keep exactly one member per role – the demo data uses one of each.
  */
 import type { Exec } from './seedData';
 

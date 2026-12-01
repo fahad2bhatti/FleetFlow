@@ -17,12 +17,15 @@ export interface RoleGuide {
   letter: string;
   color: string;
   summary: string;
+  /** Team member who logs in with this role. */
+  member: string;
   email: string;
   duties: Duty[];
   cannot: string[];
 }
 
-export const DEMO_PASSWORD = 'Password123';
+/** Every login's password is the part before @ plus 123 (fahad@fleetflow.pk → fahad123). */
+export const passwordFor = (email: string) => `${email.split('@')[0]}123`;
 
 export const ROLE_GUIDES: RoleGuide[] = [
   {
@@ -31,7 +34,8 @@ export const ROLE_GUIDES: RoleGuide[] = [
     letter: 'S',
     color: '#DDF0E8',
     summary: 'Owns the whole system: companies, user accounts, roles and the audit log. Can also open every other module.',
-    email: 'superadmin@fleetflow.pk',
+    member: 'Fahad',
+    email: 'fahad@fleetflow.pk',
     duties: [
       { title: 'Manage users and roles', module: 'users', link: '/users', items: ['Create accounts for staff and drivers', 'Give each person one role', 'Disable or re-enable accounts', 'Reset passwords', 'Check the permission matrix'] },
       { title: 'Manage companies', module: 'companies', link: '/companies', items: ['Add a transport company with its code', 'Activate or deactivate a company', 'See how many users each company has'] },
@@ -47,7 +51,8 @@ export const ROLE_GUIDES: RoleGuide[] = [
     letter: 'F',
     color: '#FFE3A8',
     summary: 'Runs the fleet: keeps vehicle and driver records up to date and creates delivery orders.',
-    email: 'manager@fleetflow.pk',
+    member: 'Khalil',
+    email: 'khalil@fleetflow.pk',
     duties: [
       { title: 'Vehicles', module: 'vehicles', link: '/vehicles', items: ['Add and edit trucks (registration, type, documents)', 'Set insurance and registration expiry', 'Set the service interval (km and days)', 'Put a vehicle in maintenance'] },
       { title: 'Drivers', module: 'drivers', link: '/drivers', items: ['Add drivers and create their login', 'Track licence expiry', 'Give each driver a regular vehicle', 'See driver performance and accidents'] },
@@ -63,7 +68,8 @@ export const ROLE_GUIDES: RoleGuide[] = [
     letter: 'D',
     color: '#CFE3F5',
     summary: 'Turns orders into trips: picks a free truck and a licensed driver, then follows the trip until delivery.',
-    email: 'dispatcher@fleetflow.pk',
+    member: 'Adeel',
+    email: 'adeel@fleetflow.pk',
     duties: [
       { title: 'Assign trips', module: 'trips', link: '/trips?status=pending', items: ['Open a pending order', 'Use smart suggestions (free truck + valid licence)', 'Assign vehicle and driver', 'Reassign if plans change'] },
       { title: 'Track trips', module: 'trips', link: '/trips?status=in_transit', items: ['Follow status: assigned, in transit, delayed, delivered', 'Update location and status for the driver', 'Cancel a trip with a reason'] },
@@ -78,7 +84,8 @@ export const ROLE_GUIDES: RoleGuide[] = [
     letter: 'D',
     color: '#FAD5CC',
     summary: 'Does the trip from a phone: starts it, updates the location, delivers and submits expenses.',
-    email: 'driver@fleetflow.pk',
+    member: 'Muhib',
+    email: 'muhib@fleetflow.pk',
     duties: [
       { title: 'My trips', module: 'trips', link: '/trips', items: ['See only the trips assigned to me', 'Start trip', 'Update current location', 'Report a delay with a reason', 'Mark delivered with the receiver’s name'] },
       { title: 'My expenses', module: 'expenses', link: '/expenses', items: ['Submit toll, fuel, allowance or repair costs', 'Edit while pending', 'See if they were approved or rejected'] },
@@ -93,7 +100,8 @@ export const ROLE_GUIDES: RoleGuide[] = [
     letter: 'M',
     color: '#E4DBF5',
     summary: 'Keeps trucks safe: handles repair requests and services, and returns vehicles to the road.',
-    email: 'maintenance@fleetflow.pk',
+    member: 'Zain',
+    email: 'zain@fleetflow.pk',
     duties: [
       { title: 'Repair requests and jobs', module: 'maintenance', link: '/maintenance', items: ['Pick up requests from drivers and managers', 'Schedule a job with a date', 'Start the job (vehicle is blocked from dispatch)', 'Complete with the final cost and odometer'] },
       { title: 'Service schedule', module: 'maintenance', link: '/maintenance', items: ['Watch next-service reminders (km and date)', 'Oil changes, tyres, inspections'] },
@@ -107,7 +115,8 @@ export const ROLE_GUIDES: RoleGuide[] = [
     letter: 'A',
     color: '#DDF0E8',
     summary: 'Controls the money: approves or rejects expenses, records fuel and reads cost and profit reports.',
-    email: 'accountant@fleetflow.pk',
+    member: 'Ameena',
+    email: 'ameena@fleetflow.pk',
     duties: [
       { title: 'Approve expenses', module: 'expenses', link: '/expenses?status=pending', items: ['Approve or reject each expense', 'Approve all pending at once', 'Give a reason when rejecting'] },
       { title: 'Fuel logs', module: 'fuelLogs', link: '/fuel-logs', items: ['Record fill-ups (litres, price, odometer)', 'Watch km per litre per vehicle'] },

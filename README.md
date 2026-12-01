@@ -104,36 +104,24 @@ cp .env.example .env          # VITE_API_URL=http://localhost:5000/api
 npm run dev                   # http://localhost:5173
 ```
 
-### 3.4 Demo accounts (password for all: `Password123`)
+### 3.4 Login accounts (our team, one per role)
 
-| Role | Email |
-|---|---|
-| Super Admin | superadmin@fleetflow.pk |
-| Fleet Manager | manager@fleetflow.pk |
-| Dispatcher | dispatcher@fleetflow.pk |
-| Driver (Imran Butt) | driver@fleetflow.pk |
-| Maintenance Staff | maintenance@fleetflow.pk |
-| Accountant | accountant@fleetflow.pk |
-| Other drivers | asif@ / naveed@ / kamran@ / shahid@ / zahid@fleetflow.pk |
-| Second company (scoping demo) | other@democargo.pk |
+Every password is the first name + `123`.
 
-The login page has one-click buttons that fill these in.
-
-### 3.5 Team accounts (one login per group member)
-
-| Member | Email | Password | Role |
+| Member | Role | Email | Password |
 |---|---|---|---|
-| Fahad | fahad@fleetflow.pk | `fahad123` | Super Admin |
-| Khalil | khalil@fleetflow.pk | `khalil123` | Fleet Manager |
-| Adeel | adeel@fleetflow.pk | `adeel123` | Dispatcher |
-| Zain | zain@fleetflow.pk | `zain123` | Maintenance Staff |
-| Ameena | ameena@fleetflow.pk | `ameena123` | Accountant |
-| Muhib | muhib@fleetflow.pk | `muhib123` | Driver |
+| Fahad | Super Admin | fahad@fleetflow.pk | `fahad123` |
+| Khalil | Fleet Manager | khalil@fleetflow.pk | `khalil123` |
+| Adeel | Dispatcher | adeel@fleetflow.pk | `adeel123` |
+| Muhib | Driver | muhib@fleetflow.pk | `muhib123` |
+| Zain | Maintenance Staff | zain@fleetflow.pk | `zain123` |
+| Ameena | Accountant | ameena@fleetflow.pk | `ameena123` |
+| Other company drivers | Driver | asif@ / naveed@ / kamran@ / shahid@ / zahid@fleetflow.pk | `asif123` … |
+| Second company (scoping demo) | Fleet Manager | other@democargo.pk | `other123` |
 
-`npm run seed` creates them automatically. To add or update them on a database
-that already has data (for example the live Neon one) without deleting anything:
-`npm run team:users`. Names, passwords and roles live in
-`backend/src/infra/database/teamAccounts.ts`.
+The login page has a one-click button for each team member. Names, emails and roles
+live in `backend/src/infra/database/teamAccounts.ts`; `npm run seed` creates them, and
+`npm run team:users` updates them on an existing database without deleting anything.
 
 ## 4. Demo script (about 8 minutes)
 
