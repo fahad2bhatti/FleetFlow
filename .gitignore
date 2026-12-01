@@ -1,0 +1,27 @@
+# ---- secrets (never push) ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---- dependencies & builds ----
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# ---- logs ----
+*.log
+npm-debug.log*
+
+# ---- editor / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ---- downloads / archives ----
+*.zip
+.npmrc
