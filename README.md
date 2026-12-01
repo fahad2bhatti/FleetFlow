@@ -119,6 +119,22 @@ npm run dev                   # http://localhost:5173
 
 The login page has one-click buttons that fill these in.
 
+### 3.5 Team accounts (one login per group member)
+
+| Member | Email | Password | Role |
+|---|---|---|---|
+| Fahad | fahad@fleetflow.pk | `fahad123` | Super Admin |
+| Khalil | khalil@fleetflow.pk | `khalil123` | Fleet Manager |
+| Adeel | adeel@fleetflow.pk | `adeel123` | Dispatcher |
+| Zain | zain@fleetflow.pk | `zain123` | Maintenance Staff |
+| Ameena | ameena@fleetflow.pk | `ameena123` | Accountant |
+| Muhib | muhib@fleetflow.pk | `muhib123` | Driver |
+
+`npm run seed` creates them automatically. To add or update them on a database
+that already has data (for example the live Neon one) without deleting anything:
+`npm run team:users`. Names, passwords and roles live in
+`backend/src/infra/database/teamAccounts.ts`.
+
 ## 4. Demo script (about 8 minutes)
 
 1. **Landing page** (`/`): show the splash, the typing prompt, the pinned phone and the workflow tree. Toggle dark mode.
@@ -226,8 +242,9 @@ The same backend also runs on any Node host (Render, Railway, a VPS) with `npm r
 
 | Member | Owns |
 |---|---|
-| 1 | Backend core: auth, middleware, users/companies, audit log, tests |
-| 2 | Fleet: vehicles, drivers, vehicle types, accidents (backend and pages) |
-| 3 | Dispatch: trips, assignment rules, deliveries, trip detail page |
-| 4 | Money and workshop: expenses, fuel, suppliers, maintenance, alerts |
-| 5 | Frontend shell, landing page, dashboard, reports, README and diagrams |
+| Fahad (admin) | Architecture, database schema and migrations, joining the modules, deployment |
+| Muhib | Backend core: auth, middleware, users/companies, audit log, tests |
+| Khalil | Fleet: vehicles, drivers, vehicle types, accidents (backend and pages) |
+| Adeel | Dispatch: trips, assignment rules, deliveries, trip detail page |
+| Zain | Money and workshop: expenses, fuel, suppliers, maintenance, alerts |
+| Ameena | Frontend shell, landing page, dashboard, reports, README and diagrams |

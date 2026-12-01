@@ -14,6 +14,7 @@
     "migration:run:prod": "typeorm migration:run -d dist/infra/database/data-source.js",
     "seed": "ts-node --transpile-only src/infra/database/seed.ts",
     "seed:prod": "node dist/infra/database/seed.js",
+    "team:users": "ts-node --transpile-only src/infra/database/team-users.ts",
     "test": "jest --runInBand"
   },
   "dependencies": {
