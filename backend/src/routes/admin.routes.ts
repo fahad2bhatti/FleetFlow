@@ -39,7 +39,7 @@ adminRouter.get('/audit-logs/:entity/:entityId', permit('auditLogs', 'view'), as
   ok(res, await auditService.timeline(ctxOf(req), req.params.entity, Number(req.params.entityId)));
 }));
 
-adminRouter.get('/alerts', asyncHandler(async (req, res) => ok(res, await alertService.upcoming(ctxOf(req)))));
+adminRouter.get('/alerts', permit('dashboard', 'view'), asyncHandler(async (req, res) => ok(res, await alertService.upcoming(ctxOf(req)))));
 
 adminRouter.post('/alerts/run', authorize(RoleName.SUPER_ADMIN, RoleName.FLEET_MANAGER), asyncHandler(async (_req, res) => {
   ok(res, await alertService.runDaily(), { message: 'Alert job finished' });

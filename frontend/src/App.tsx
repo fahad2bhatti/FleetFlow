@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
-import { GuestRoute, ProtectedRoute } from './components/ProtectedRoute';
+import { ApplicantRoute, GuestRoute, ProtectedRoute, WorkRoute } from './components/ProtectedRoute';
 import { Skeleton } from './components/ui';
 import Landing from './pages/Landing';
 import { Login, Register } from './pages/Auth';
@@ -29,6 +29,8 @@ const Companies = lazy(() => import('./pages/Companies'));
 const AuditLogs = lazy(() => import('./pages/AuditLogs'));
 const Profile = lazy(() => import('./pages/Profile'));
 const RoleGuide = lazy(() => import('./pages/RoleGuide'));
+const Apply = lazy(() => import('./pages/Apply'));
+const Applications = lazy(() => import('./pages/Applications'));
 
 const Loading = () => (
   <div className="card">
@@ -47,14 +49,23 @@ export default function App() {
           <Route path="/register" element={<Register />} />
         </Route>
 
+        {/* Applicants (new accounts) only see the Apply page */}
+        <Route element={<ApplicantRoute />}>
+          <Route element={<AppLayout />}>
+            <Route path="/apply" element={<Apply />} />
+          </Route>
+        </Route>
+
         {/* Everything below needs a valid login */}
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
-            <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/notifications" element={<Notifications />} />
-            <Route path="/roles" element={<RoleGuide />} />
-            <Route path="/roles/:role" element={<RoleGuide />} />
+            <Route element={<WorkRoute />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/roles" element={<RoleGuide />} />
+              <Route path="/roles/:role" element={<RoleGuide />} />
+            </Route>
 
             <Route element={<ProtectedRoute module="trips" />}>
               <Route path="/trips" element={<Trips />} />
@@ -94,6 +105,7 @@ export default function App() {
             </Route>
             <Route element={<ProtectedRoute roles={['super_admin']} />}>
               <Route path="/users" element={<Users />} />
+              <Route path="/applications" element={<Applications />} />
               <Route path="/companies" element={<Companies />} />
               <Route path="/audit-logs" element={<AuditLogs />} />
             </Route>

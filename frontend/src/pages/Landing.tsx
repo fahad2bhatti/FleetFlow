@@ -289,7 +289,7 @@ export default function Landing() {
     smoothScrollTo(el.getBoundingClientRect().top + window.scrollY - 70);
   }
 
-  const ctaTo = token ? '/dashboard' : '/register';
+  const ctaTo = token ? '/dashboard' : '/apply';
   const machineWords = MACHINE_TITLE.split(' ');
 
   return (
@@ -315,7 +315,7 @@ export default function Landing() {
             ) : (
               <>
                 <Link className="btn plain hide-sm" to="/login">Log in</Link>
-                <Link className="btn" to="/register">Get started</Link>
+                <Link className="btn" to="/apply">Apply now</Link>
               </>
             )}
           </div>
@@ -473,7 +473,7 @@ export default function Landing() {
           <div className="wrap steps-grid">
             <div className="steps-head">
               <h2>It’s all built for you.<br /><span>Set it up once,<br />and watch it work.</span></h2>
-              <Link className="btn big" to={ctaTo}>Get started <Arrow /></Link>
+              <Link className="btn big" to={ctaTo}>{token ? 'Open dashboard' : 'Apply now'} <Arrow /></Link>
             </div>
             <div className="steps" ref={stepsRef}>
               <div className="track" aria-hidden="true"><i /></div>
@@ -566,7 +566,7 @@ export default function Landing() {
                   </span>
                 ))}
               </div>
-              <Link className="btn big wide" to={ctaTo}>Get started <Arrow /></Link>
+              <Link className="btn big wide" to={ctaTo}>{token ? 'Open dashboard' : 'Apply now'} <Arrow /></Link>
             </div>
           </div>
           <div className="ghost wrap" ref={ghostRef} aria-label={GHOST} style={{ ['--n' as string]: GHOST.length }}>

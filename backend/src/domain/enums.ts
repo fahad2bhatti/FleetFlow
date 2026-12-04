@@ -7,6 +7,8 @@ export enum RoleName {
   DRIVER = 'driver',
   MAINTENANCE_STAFF = 'maintenance_staff',
   ACCOUNTANT = 'accountant',
+  /** Self-registered account waiting for an admin to give it a real role. */
+  APPLICANT = 'applicant',
 }
 
 export enum VehicleStatus {
@@ -94,9 +96,16 @@ export enum NotificationType {
   TRIP_STATUS = 'trip_status',
   EXPENSE_SUBMITTED = 'expense_submitted',
   EXPENSE_REVIEWED = 'expense_reviewed',
+  ROLE_APPLICATION = 'role_application',
   MAINTENANCE_REQUEST = 'maintenance_request',
   SYSTEM = 'system',
 }
 
 /** Trip statuses that keep a vehicle/driver busy. */
 export const ACTIVE_TRIP_STATUSES = [TripStatus.ASSIGNED, TripStatus.IN_TRANSIT, TripStatus.DELAYED];
+
+export enum ApplicationStatus {
+  PENDING = 'pending',
+  APPROVED = 'approved',
+  REJECTED = 'rejected',
+}

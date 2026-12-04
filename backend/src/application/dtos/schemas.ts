@@ -62,6 +62,36 @@ export const userCreateSchema = z.object({
 });
 export const userUpdateSchema = userCreateSchema.partial().extend({ password: z.string().min(6).max(100).optional() });
 
+
+// ---------- role applications ----------
+/** Posts a person may apply for (everything except Super Admin and applicant itself). */
+export const APPLY_ROLES = [RoleName.FLEET_MANAGER, RoleName.DISPATCHER, RoleName.DRIVER, RoleName.MAINTENANCE_STAFF, RoleName.ACCOUNTANT] as const;
+
+export const applicationSchema = z
+  .object({
+    requestedRole: z.enum(APPLY_ROLES),
+    phone: optText(30),
+    cnic: optText(20),
+    licenseNumber: optText(40),
+    licenseExpiry: optDate,
+    message: optText(1000),
+  })
+  .superRefine((v, ctx) => {
+    if (v.requestedRole !== RoleName.DRIVER) return;
+    if (!v.licenseNumber) ctx.addIssue({ code: 'custom', path: ['licenseNumber'], message: 'Licence number is required for drivers' });
+    if (!v.licenseExpiry) ctx.addIssue({ code: 'custom', path: ['licenseExpiry'], message: 'Licence expiry date is required for drivers' });
+  });
+
+export const applicationDecisionSchema = z.object({
+  decision: z.enum(['approve', 'reject']),
+  /** Role to give when approving. Empty = the role the person asked for. */
+  role: z.enum(APPLY_ROLES).optional(),
+  note: optText(500),
+  // Only used if the admin approves as driver and the applicant did not give licence details
+  licenseNumber: optText(40),
+  licenseExpiry: optDate,
+});
+
 // ---------- fleet ----------
 export const vehicleTypeSchema = z.object({
   name: z.string().trim().min(2).max(80),

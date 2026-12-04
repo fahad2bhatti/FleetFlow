@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   BadgeCheck, Bell, Building2, CarFront, ClipboardList, FileBarChart, Fuel, LayoutDashboard, LogOut, Menu, Moon, Package, Receipt,
-  ShieldCheck, Siren, Sun, Tags, Truck, UserCircle, Users, Wrench, Store, ScrollText,
+  ShieldCheck, Siren, Sun, Tags, Truck, UserCircle, Users, Wrench, Store, ScrollText, UserPlus, Inbox,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../store';
-import { logout } from '../store/authSlice';
+import { fetchMe, logout } from '../store/authSlice';
 import { fetchNotifications, fetchUnread, markAllRead, markRead, setSidebar, toggleTheme } from '../store/appSlices';
-import { can, Module, ROLE_LABEL } from '../lib/permissions';
+import { Action, can, homePath, Module, ROLE_LABEL } from '../lib/permissions';
 import { timeAgo } from '../lib/format';
 import { Brand } from './Logo';
 
@@ -16,10 +16,12 @@ interface NavItem {
   label: string;
   icon: typeof Truck;
   module: Module;
+  action?: Action;
   driverLabel?: string;
 }
 
 const NAV: { group: string; items: NavItem[] }[] = [
+  { group: 'Join the company', items: [{ to: '/apply', label: 'Apply for a post', icon: UserPlus, module: 'applications', action: 'create' }] },
   {
     group: 'Overview',
     items: [
@@ -56,6 +58,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
   {
     group: 'Admin',
     items: [
+      { to: '/applications', label: 'Applications', icon: Inbox, module: 'applications' },
       { to: '/users', label: 'Users & roles', icon: Users, module: 'users' },
       { to: '/companies', label: 'Companies', icon: Building2, module: 'companies' },
       { to: '/audit-logs', label: 'Audit logs', icon: ScrollText, module: 'auditLogs' },
@@ -133,6 +136,11 @@ export function AppLayout() {
   const theme = useAppSelector((s) => s.ui.theme);
   const open = useAppSelector((s) => s.ui.sidebarOpen);
 
+  // refresh the role from the server (an admin may have approved an application)
+  useEffect(() => {
+    dispatch(fetchMe());
+  }, [dispatch]);
+
   // close the mobile menu after navigating
   useEffect(() => {
     dispatch(setSidebar(false));
@@ -144,9 +152,9 @@ export function AppLayout() {
   return (
     <div className="app">
       <aside className={`sidebar ${open ? 'open' : ''}`} aria-label="Main menu">
-        <Brand to="/dashboard" />
+        <Brand to={homePath(user?.role)} />
         {NAV.map((g) => {
-          const items = g.items.filter((i) => can(user?.role, i.module, 'view'));
+          const items = g.items.filter((i) => can(user?.role, i.module, i.action ?? 'view'));
           if (!items.length) return null;
           return (
             <div key={g.group}>

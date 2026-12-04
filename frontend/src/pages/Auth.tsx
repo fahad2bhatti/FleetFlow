@@ -8,6 +8,7 @@ import { useAppDispatch, useAppSelector } from '../store';
 import { clearError, login, logout, register as registerUser } from '../store/authSlice';
 import { Brand } from '../components/Logo';
 import { f } from '../lib/forms';
+import { homePath } from '../lib/permissions';
 
 /** Our group members – one per role. Password = first name + 123. */
 const TEAM = [
@@ -60,7 +61,7 @@ export function Login() {
     if (login.fulfilled.match(res)) {
       toast.success(`Welcome back, ${res.payload.user.name.split(' ')[0]}`);
       const from = (location.state as { from?: string } | null)?.from;
-      navigate(from && from !== '/login' ? from : '/dashboard', { replace: true });
+      navigate(from && from !== '/login' ? from : homePath(res.payload.user.role), { replace: true });
     }
   }
 
@@ -75,7 +76,7 @@ export function Login() {
             <div className="callout info" style={{ marginBottom: '1.2rem', display: 'flex', flexWrap: 'wrap', gap: '.6rem', alignItems: 'center', justifyContent: 'space-between' }}>
               <span>You are logged in as <b>{user.name}</b>.</span>
               <span style={{ display: 'flex', gap: '.4rem' }}>
-                <button type="button" className="btn plain" onClick={() => navigate('/dashboard')}>Continue</button>
+                <button type="button" className="btn plain" onClick={() => navigate(homePath(user.role))}>Continue</button>
                 <button type="button" className="btn" onClick={() => { dispatch(logout()); fill('', ''); }}>Log out</button>
               </span>
             </div>
@@ -141,7 +142,7 @@ export function Register() {
     const res = await dispatch(registerUser({ name: v.name, email: v.email, password: v.password, phone: v.phone ?? undefined, companyCode: v.companyCode ?? undefined }));
     if (registerUser.fulfilled.match(res)) {
       toast.success('Account created');
-      navigate('/dashboard', { replace: true });
+      navigate('/apply', { replace: true });
     }
   }
 
@@ -159,7 +160,7 @@ export function Register() {
       <div className="auth-form">
         <div className="auth-card">
           <h1>Create account</h1>
-          <p className="muted" style={{ margin: '.4rem 0 1.6rem' }}>New accounts start as Driver. An admin can change your role.</p>
+          <p className="muted" style={{ margin: '.4rem 0 1.6rem' }}>After you sign up, choose the post you want to apply for. The admin reviews your request and gives you a role.</p>
           <form className="stack" onSubmit={handleSubmit(onSubmit)} noValidate>
             {field('name', 'Full name')}
             {field('email', 'Email', 'email')}

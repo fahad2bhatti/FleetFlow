@@ -8,6 +8,7 @@ import { signToken } from '../../infra/security/jwt';
 import { env } from '../../infra/config/env';
 import { auditService } from './audit.service';
 import { Ctx } from '../common/context';
+import { ensureRole } from './application.service';
 import { changePasswordSchema, loginSchema, profileSchema, registerSchema } from '../dtos/schemas';
 
 /** Public shape of a user (never includes the password hash). */
@@ -33,8 +34,8 @@ async function driverIdFor(userId: number) {
 export const authService = {
   /**
    * Self-registration. The new account joins the company given by companyCode
-   * (or the default company) with the lowest-privilege role: driver.
-   * A Super Admin can later change the role from the Users page.
+   * (or the default company) as an "applicant" (no access to company data).
+   * The person then applies for a post and the Super Admin approves the role.
    */
   async register(input: z.infer<typeof registerSchema>) {
     const users = AppDataSource.getRepository(User);
@@ -44,8 +45,7 @@ export const authService = {
     const company = await AppDataSource.getRepository(Company).findOne({ where: { code, isActive: true } });
     if (!company) throw new BadRequestError(`Company code "${code}" was not found`);
 
-    const role = await AppDataSource.getRepository(Role).findOne({ where: { name: RoleName.DRIVER } });
-    if (!role) throw new BadRequestError('Roles are missing. Run the seed script first.');
+    const role = await ensureRole(RoleName.APPLICANT);
 
     const user = await users.save(
       users.create({

@@ -68,6 +68,7 @@ export async function runSeed(exec: Exec, hash: (p: string) => Promise<string>) 
     ['driver', 'Own trips, status updates and expenses'],
     ['maintenance_staff', 'Service schedules, repair requests, maintenance records'],
     ['accountant', 'Fuel logs, expenses, financial reports'],
+    ['applicant', 'New account waiting for an admin to approve a role'],
   ];
   await insert(exec, 'roles', roles.map(([name, description]) => ({ name, description })));
   const R = { super_admin: 1, fleet_manager: 2, dispatcher: 3, driver: 4, maintenance_staff: 5, accountant: 6 };

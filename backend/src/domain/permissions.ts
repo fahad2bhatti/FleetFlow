@@ -23,10 +23,11 @@ export type Module =
   | 'reports'
   | 'auditLogs'
   | 'dashboard'
-  | 'notifications';
+  | 'notifications'
+  | 'applications';
 
-const { SUPER_ADMIN: SA, FLEET_MANAGER: FM, DISPATCHER: DS, DRIVER: DR, MAINTENANCE_STAFF: MS, ACCOUNTANT: AC } = RoleName;
-const ALL = [SA, FM, DS, DR, MS, AC];
+const { SUPER_ADMIN: SA, FLEET_MANAGER: FM, DISPATCHER: DS, DRIVER: DR, MAINTENANCE_STAFF: MS, ACCOUNTANT: AC, APPLICANT: AP } = RoleName;
+const ALL = [SA, FM, DS, DR, MS, AC]; // the six working roles (applicants are not included)
 
 export const PERMISSIONS: Record<Module, Partial<Record<Action, RoleName[]>>> = {
   companies: { view: [SA], create: [SA], update: [SA], delete: [SA] },
@@ -51,7 +52,9 @@ export const PERMISSIONS: Record<Module, Partial<Record<Action, RoleName[]>>> = 
   reports: { view: [SA, FM, AC], export: [SA, FM, AC] },
   auditLogs: { view: [SA] },
   dashboard: { view: ALL },
-  notifications: { view: ALL, update: ALL },
+  notifications: { view: [...ALL, AP], update: [...ALL, AP] },
+  // apply = applicant sends a request; view/update = Super Admin reviews and decides
+  applications: { view: [SA], update: [SA], create: [AP] },
 };
 
 export function can(role: RoleName, module: Module, action: Action): boolean {

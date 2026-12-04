@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAppSelector } from '../store';
-import { can, Module, Role } from '../lib/permissions';
+import { can, homePath, Module, Role } from '../lib/permissions';
 
 /**
  * Frontend route protection:
@@ -18,8 +18,24 @@ export function ProtectedRoute({ roles, module }: { roles?: Role[]; module?: Mod
   return <Outlet />;
 }
 
-/** Only for guests (login/register). Logged-in users go to the dashboard. */
+/** Only for guests (login/register). Logged-in users go to their home page. */
 export function GuestRoute() {
-  const token = useAppSelector((s) => s.auth.token);
-  return token ? <Navigate to="/dashboard" replace /> : <Outlet />;
+  const { token, user } = useAppSelector((s) => s.auth);
+  return token ? <Navigate to={homePath(user?.role)} replace /> : <Outlet />;
+}
+
+/** Applicants only (the Apply page). Anyone with a real role goes to the dashboard. */
+export function ApplicantRoute() {
+  const { token, user } = useAppSelector((s) => s.auth);
+  const location = useLocation();
+  if (!token) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (user && user.role !== 'applicant') return <Navigate to="/dashboard" replace />;
+  return <Outlet />;
+}
+
+/** Wraps the dashboard: applicants have no dashboard, so they are sent to /apply. */
+export function WorkRoute() {
+  const user = useAppSelector((s) => s.auth.user);
+  if (user?.role === 'applicant') return <Navigate to="/apply" replace />;
+  return <Outlet />;
 }

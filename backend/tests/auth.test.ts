@@ -12,11 +12,11 @@ describe('Auth', () => {
     expect(res.body.message).toBe('pong');
   });
 
-  it('POST /register creates a driver account and returns a token', async () => {
+  it('POST /register creates an applicant account (not a driver) and returns a token', async () => {
     const res = await request(app).post('/register').send({ name: 'Bilal Ahmed', email: 'bilal@example.com', password: 'secret123' });
     expect(res.status).toBe(201);
     expect(res.body.data.token).toBeDefined();
-    expect(res.body.data.user.role).toBe('driver');
+    expect(res.body.data.user.role).toBe('applicant');
     expect(res.body.data.user.passwordHash).toBeUndefined();
   });
 
