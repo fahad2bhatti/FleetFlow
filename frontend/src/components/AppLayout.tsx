@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   BadgeCheck, Bell, Building2, CarFront, ClipboardList, FileBarChart, Fuel, LayoutDashboard, LogOut, Menu, Moon, Package, Receipt,
-  ShieldCheck, Siren, Sun, Tags, Truck, UserCircle, Users, Wrench, Store, ScrollText, UserPlus, Inbox,
+  ShieldCheck, Siren, Sun, Tags, Truck, UserCircle, Users, Wrench, Store, ScrollText, UserPlus, Inbox, Home,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../store';
 import { fetchMe, logout } from '../store/authSlice';
@@ -152,7 +152,12 @@ export function AppLayout() {
   return (
     <div className="app">
       <aside className={`sidebar ${open ? 'open' : ''}`} aria-label="Main menu">
-        <Brand to={homePath(user?.role)} />
+        {/* Clicking the logo or "Main website" opens the public landing page (still logged in) */}
+        <Brand to="/" />
+        <Link to="/" className="nav-link" style={{ marginBottom: '.2rem' }}>
+          <Home size={18} />
+          Main website
+        </Link>
         {NAV.map((g) => {
           const items = g.items.filter((i) => can(user?.role, i.module, i.action ?? 'view'));
           if (!items.length) return null;
